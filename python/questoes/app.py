@@ -6,9 +6,15 @@ import traceback
 from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from fpdf import FPDF
+from werkzeug.utils import secure_filename
+
+TAMANHO_MAXIMO_CORPO = 2 * 1024 * 1024  # 2 MB: questões e provas são JSON pequenos
+ORIGENS_PADRAO = "http://localhost:3000,http://127.0.0.1:3000"
 
 app = Flask(__name__)
-CORS(app)
+app.config["MAX_CONTENT_LENGTH"] = TAMANHO_MAXIMO_CORPO
+# Só o frontend pode chamar a API pelo navegador (configurável por SIPRO_CORS_ORIGINS).
+CORS(app, origins=os.environ.get("SIPRO_CORS_ORIGINS", ORIGENS_PADRAO).split(","))
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), "questoes.json")
 
@@ -212,7 +218,8 @@ def gerar_prova():
         if not dados:
             return jsonify({"erro": "Payload JSON inválido."}), 400
         arquivo = _gerar_pdf(dados)
-        nome = (dados.get("titulo") or "prova").replace(" ", "_").lower() + ".pdf"
+        # secure_filename remove barras e "..": o título não vira caminho de arquivo
+        nome = (secure_filename(dados.get("titulo") or "") or "prova").lower() + ".pdf"
         response = send_file(arquivo, as_attachment=True, download_name=nome, mimetype="application/pdf")
         return response
     except Exception as e:
@@ -221,4 +228,4 @@ def gerar_prova():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)
