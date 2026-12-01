@@ -43,7 +43,8 @@ test.describe('Fluxo principal: cadastrar questão → criar avaliação → ger
     await page.getByRole('button', { name: /salvar questão/i }).click();
     await expect(page.locator('.bank-item')).toHaveCount(1);
 
-    await page.getByRole('button', { name: /excluir/i }).click();
+    // o botão da questão na lista, não o item "Excluir" do menu lateral
+    await page.locator('.bank-item').getByRole('button', { name: /excluir/i }).click();
 
     await expect(page.locator('.bank-item')).toHaveCount(0);
     expect(api.questoes).toHaveLength(0);

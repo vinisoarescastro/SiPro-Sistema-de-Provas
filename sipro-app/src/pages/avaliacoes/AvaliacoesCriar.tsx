@@ -210,8 +210,9 @@ export default function AvaliacoesCriar() {
             </div>
 
             <div className="field">
-              <label>Tipo</label>
+              <label htmlFor={`questao-${qi}-tipo`}>Tipo</label>
               <select
+                id={`questao-${qi}-tipo`}
                 value={q.tipo}
                 onChange={e => setQuestaoField(qi, 'tipo', e.target.value)}
               >
@@ -222,8 +223,9 @@ export default function AvaliacoesCriar() {
             </div>
 
             <div className="field">
-              <label>Enunciado</label>
+              <label htmlFor={`questao-${qi}-enunciado`}>Enunciado</label>
               <textarea
+                id={`questao-${qi}-enunciado`}
                 placeholder="Digite o enunciado da questão..."
                 value={q.enunciado}
                 onChange={e => setQuestaoField(qi, 'enunciado', e.target.value)}
@@ -233,13 +235,15 @@ export default function AvaliacoesCriar() {
 
             {q.tipo === 'multipla-escolha' && (
               <div className="field">
-                <label>Alternativas (A–E)</label>
+                <label htmlFor={`questao-${qi}-alt-0`}>Alternativas (A–E)</label>
                 <div className="questao-alt-inputs">
                   {['A', 'B', 'C', 'D', 'E'].map((letra, ai) => (
                     <div className="questao-alt-row" key={letra}>
                       <div className="alternativa-letter">{letra}</div>
                       <input
+                        id={`questao-${qi}-alt-${ai}`}
                         type="text"
+                        aria-label={`Alternativa ${letra}`}
                         placeholder={`Alternativa ${letra}`}
                         value={q.alternativas[ai] ?? ''}
                         onChange={e => setAlternativa(qi, ai, e.target.value)}

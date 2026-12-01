@@ -40,9 +40,9 @@ describe('Acessibilidade (axe)', () => {
     expect(await violacoes(container)).toEqual([]);
   });
 
-  it.fails('Criar Avaliação não tem violações', async () => {
+  it('Criar Avaliação não tem violações', async () => {
     const { container } = render(<AvaliacoesCriar />);
-    // hoje: <label> de Tipo/Enunciado/Alternativas sem htmlFor, controles sem rótulo associado
+    // corrigido: <label> de Tipo/Enunciado/Alternativas associados aos controles (htmlFor)
     expect(await violacoes(container)).toEqual([]);
   });
 });
