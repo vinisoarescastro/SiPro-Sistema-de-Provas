@@ -12,6 +12,8 @@
 
 O projeto escolhido foi o SIPRO, Sistema de Provas desenvolvido para a SEDUC-GO. O sistema permite cadastrar questões, montar avaliações, gerar a prova em PDF e corrigir cartões-resposta automaticamente a partir de uma foto. A versão de partida é composta por um frontend em React e duas APIs em Python com Flask, sendo uma delas responsável pela correção por visão computacional com OpenCV.
 
+![Arquitetura do SIPRO](diagramas/01-arquitetura.png)
+
 Este relatório resume os oito passos solicitados no enunciado. As evidências completas (prints, tabelas e gráficos) estão reunidas em [`docs/evidencias/`](https://github.com/vinisoarescastro/SiPro-Sistema-de-Provas/blob/main/docs/evidencias/README.md), e cada passo tem também um documento próprio na pasta `docs/`.
 
 ## 2. Disponibilização do projeto e versão 1.0.0
@@ -21,6 +23,10 @@ O projeto foi publicado em repositório público no GitHub, com acesso para a pr
 ## 3. Leitura de código e dívida técnica
 
 Aplicamos a técnica de Abstração Passo a Passo (*Stepwise Abstraction*, Linger, Mills e Witt) sobre a correção automática de gabaritos, escolhida por ser o ponto do sistema em que um erro afeta diretamente a nota do aluno. A técnica consiste em dividir o código em blocos pequenos, descrever o que cada bloco efetivamente faz, compor essas descrições até obter a função completa e compará-la com o comportamento esperado.
+
+O fluxo analisado, desde a foto até a pontuação, é o seguinte:
+
+![Fluxo da correção automática](diagramas/03-fluxo-correcao.png)
 
 A leitura identificou 13 itens de dívida técnica. Os mais graves foram confirmados executando o código:
 
@@ -44,6 +50,8 @@ O pipeline foi implementado no GitHub Actions e é executado a cada pull request
 1. **Testes**, executados em paralelo por serem independentes: lint, verificação de tipos e testes do backend (em Python 3.10 e 3.12), do frontend e de ponta a ponta com navegador real. As verificações mais rápidas vêm primeiro em cada job, para que erros simples interrompam o processo cedo.
 2. **Subida da aplicação**: os três serviços são construídos em imagens Docker e iniciados com Docker Compose, e um teste de fumaça confirma que a aplicação responde. Esse estágio detecta falhas que os testes não alcançam, como dependências ausentes na imagem ou servidor que não inicia.
 3. **Publicação**: apenas em commits na branch principal e em tags de versão, as imagens são publicadas no GitHub Container Registry, identificadas pelo commit e pela versão.
+
+![Pipeline de CI/CD](diagramas/04-pipeline.png)
 
 O método adotado foi a Entrega Contínua. Toda mudança aprovada gera automaticamente uma versão pronta para produção, mas a decisão de colocá-la no ar é humana, com dois comandos (`docker compose pull` e `docker compose up -d`). Optamos por esse método por se tratar de um sistema usado em contexto escolar, em que a atualização durante um período de provas deve ser evitada, e porque a correção automática ainda tinha defeitos conhecidos no início do trabalho. A passagem para Implantação Contínua exige apenas um job adicional após a publicação. Detalhes em [`etapa4-pipeline-cicd.md`](https://github.com/vinisoarescastro/SiPro-Sistema-de-Provas/blob/main/docs/etapa4-pipeline-cicd.md).
 
