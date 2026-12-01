@@ -4,7 +4,7 @@
 
 | Ferramenta | Versão mínima |
 |---|---|
-| Python | 3.8 ou superior |
+| Python | 3.10 ou superior (testado em 3.10 e 3.12) |
 | Node.js | 18 ou superior |
 | npm | 9 ou superior |
 
@@ -81,14 +81,18 @@ npm run dev
 
 ---
 
-## Variáveis de ambiente da API de correção
+## Variáveis de ambiente das APIs
+
+Valem para as duas APIs (questões e correção):
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `SIPRO_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Origens que o navegador pode usar para chamar `/processar`, separadas por vírgula e **sem espaços**. Defina-a se o frontend for servido em outro endereço. |
-| `FLASK_DEBUG` | (vazia) | Com `FLASK_DEBUG=1`, `python mainWebcan-web.py` inicia em modo de depuração. Sem ela, o modo de depuração fica desligado. |
+| `SIPRO_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Origens que o navegador pode usar para chamar a API, separadas por vírgula e **sem espaços**. Defina-a se o frontend for servido em outro endereço. No Docker, o `docker-compose.yml` repassa o valor às duas APIs. |
+| `FLASK_DEBUG` | (vazia) | Com `FLASK_DEBUG=1`, `python app.py` / `python mainWebcan-web.py` iniciam em modo de depuração. Sem ela, o modo de depuração fica desligado. |
 
-A API também limita o corpo da requisição a 10 MB e aceita o campo opcional `respostas_corretas` (por exemplo, `["1-C", "2-B"]`); sem ele, usa o gabarito padrão do código.
+Limite do corpo da requisição: 2 MB na API de questões e 10 MB na de correção (que recebe uma foto em base64). A API de correção aceita ainda o campo opcional `respostas_corretas` (por exemplo, `["1-C", "2-B"]`); sem ele, usa o gabarito padrão do código.
+
+> O CORS só vale para chamadas feitas pelo navegador: ele não impede que outro programa (por exemplo, `curl`) chame as APIs, que continuam sem autenticação.
 
 ---
 
@@ -193,7 +197,7 @@ ao corrigir o bug, o teste passa a "falhar por passar", lembrando de remover a m
 | API de questões | Tipos errados no JSON geram 500; gabarito booleano/inteiro e `nivel` inválido são aceitos | `test_api_infra.py`, `test_contrato_api.py` |
 | PDF | Caracteres fora do Latin-1 (como o travessão) e mais de 5 alternativas geram 500 | `test_pdf_conteudo.py` |
 | PDF | Questão do banco enviada ao `/gerar-prova` sai sem alternativas | `test_contrato_api.py` |
-| Segurança | Sem autenticação e credenciais fixas no frontend; na API de questões, CORS aberto, sem limite de corpo e `debug=True`; título da prova sem sanitizar no nome do arquivo | `test_seguranca.py` |
+| Segurança | Sem autenticação nas APIs e credenciais fixas no frontend (o login é só visual) | `test_seguranca.py` |
 | Frontend | A mensagem de sucesso do cadastro nunca aparece | `QuestoesCadastrar.test.tsx` |
 | Frontend | Gabarito fica desalinhado quando há alternativa vazia antes da correta | `QuestoesCadastrar.test.tsx` |
 | Frontend | O `<video>` nunca recebe o stream da câmera | `CorrecaoAutomatica.test.tsx` |
@@ -209,6 +213,8 @@ Estes problemas já tiveram o `xfail` removido (o teste agora passa e protege co
 | O backend exigia o prefixo `data:image/...;base64,` que o frontend não envia | PR #9 |
 | `start.bat` inicia a API dentro de `python/` e os `.pkl` não eram encontrados (DT-04) | PR #9 |
 | API de correção sem CORS, sem limite de corpo e com `debug=True` fixo | PR #9 |
+| API de questões com CORS aberto, sem limite de corpo e com `debug=True` fixo | PR #13 |
+| Título da prova usado sem sanitizar no nome do arquivo (`../../etc/passwd.pdf`); o nome baixado agora é só ASCII (`prova_de_matematica.pdf`) | PR #13 |
 | JSON malformado, campo ausente ou foto sem gabarito retornavam 500 (agora 400/422) | PR #9 |
 | Rótulos sem `htmlFor` em Criar Avaliação (teste axe) | PR #11 |
 

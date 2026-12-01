@@ -40,11 +40,11 @@ Total          16                                   4
 
 | Regra | Problema | Onde | Corrigido por |
 |---|---|---|---|
-| S6848 (×3) | `<div>` clicável em vez de botão | `Sidebar.tsx` | #11, Replace Element with Semantic Element |
+| S6848 (×3) | `<div>` clicável em vez de botão | `Sidebar.tsx` | #11, refatoração de marcação (HTML semântico) |
 | S6853 (×3) | `<label>` sem campo associado | `AvaliacoesCriar.tsx` | #11 |
 | S9379 | `autoFocus` prejudica a acessibilidade | `Login.tsx` | #11 |
 | S5725 | CSS de CDN sem verificação de integridade | `index.html` | #11 (SRI) |
-| S4507 | `debug=True` | `mainWebcan-web.py` | #9, Replace Exception with Precheck / configuração por ambiente |
+| S4507 | `debug=True` | `mainWebcan-web.py` | #9, Parameterize Function (configuração por ambiente) |
 | S4502, S5122, S4507 | CSRF desativado, CORS aberto, `debug=True` | `gerarProvas/app.py` | #10, Remove Dead Code |
 
 Por qualidade de software:
@@ -59,8 +59,8 @@ Por qualidade de software:
 
 | Regra | Problema | Onde | Situação |
 |---|---|---|---|
-| S5122 | CORS aberto para qualquer origem | `questoes/app.py:11` | Corrigido no **PR #13**, aguardando merge |
-| S4507 | `debug=True` | `questoes/app.py:224` | Corrigido no **PR #13**, aguardando merge |
+| S5122 | CORS aberto para qualquer origem | `questoes/app.py:11` | Corrigido no **PR #13** (já mergeado); ainda não reanalisado no Sonar |
+| S4507 | `debug=True` | `questoes/app.py:224` | Corrigido no **PR #13** (já mergeado); ainda não reanalisado no Sonar |
 | S4502 | "Proteção CSRF desativada" | `questoes/app.py:10` | Ver seção 4 |
 | S4502 | "Proteção CSRF desativada" | `mainWebcan-web.py:27` | Ver seção 4 |
 
@@ -79,7 +79,9 @@ Ou seja, hoje **não há credencial que um site malicioso possa reaproveitar**, 
 1. Marcar os dois S4502 no SonarCloud como **"Accepted"** (*Aceito*), com a justificativa acima. Isso tira a nota de D. O registro fica no histórico do Sonar, então é uma decisão documentada, não um problema escondido.
 2. Quando o sistema ganhar autenticação de verdade no servidor, reavaliar: se ela usar cookie de sessão, a proteção CSRF passa a ser obrigatória.
 
-Com o PR #13 mergeado e os dois avisos aceitos, a projeção é **0 problemas em aberto e nota A nas três qualidades**.
+(No SonarCloud, se o item aparecer como *Security Hotspot* em vez de *Issue*, o status equivalente é *Safe*. Vale conferir na tela da análise qual dos dois é.)
+
+O PR #13 já foi mergeado. Falta reanalisar a `main` no SonarCloud e tratar os dois avisos; com isso, a projeção é **0 problemas em aberto e nota A nas três qualidades**. Esta seção é uma projeção, não uma medição: os números da seção 1 são do commit `0a8bfba`, anterior ao #13.
 
 ## 5. Além do Sonar: testes e dívida técnica da etapa 2
 
@@ -87,12 +89,14 @@ O Sonar mede só uma parte da qualidade. Os defeitos mais graves encontrados na 
 
 | | v1.0.0 | Após os testes (#3) | Depois das refatorações |
 |---|---:|---:|---:|
-| Testes automatizados (backend) | **0** | 130 | 149 |
+| Testes automatizados (backend) | **0** | 130 (129 passam, 1 ignorado no Windows) | **153** passam |
 | Testes de frontend + E2E | **0** | 86 + 10 | 86 + 10 |
-| Bugs conhecidos documentados como `xfail` | — | 43 | **30** (13 corrigidos) |
-| Cobertura de testes (backend / frontend) | — | 98% / 99,6% | **99% / 99,6%** |
-| Correção pela tela web funciona? | **Não** (DT-03, DT-04) | Não | **Sim** |
+| Bugs conhecidos documentados (backend `xfail` / frontend `it.fails`) | — | 46 / 5 | **28 / 4** (19 corrigidos) |
+| Cobertura de testes (backend / frontend) | — | 98% / 99,6% | **99,7% / 99,6%** |
+| Correção pela tela web funciona? | **Não** (DT-03, DT-04) | Não | **Parcial**: a API aceita o que o frontend envia, mas o `<video>` da tela ainda não recebe o stream da câmera |
 | Nota com questão em branco (Q2) | **1 acerto** em vez de 4 (DT-01) | 1 acerto | **4 acertos** |
+
+Os números de testes e `xfail` desta tabela foram medidos rodando a suíte no commit do PR #3 (`5e64bfd`) e na `main` depois do PR #14 (`fd33ecd`); os de cobertura da coluna "Depois" são dessa mesma execução. Um `xfail` parametrizado conta uma vez por caso.
 
 Situação das 13 dívidas técnicas da etapa 2:
 
@@ -107,7 +111,7 @@ Situação das 13 dívidas técnicas da etapa 2:
 | DT-07 algoritmo copiado em 3 arquivos | ✅ Resolvida | #7 |
 | DT-08 números mágicos | ✅ Resolvida | #7 |
 | DT-09 `except` genérico vazando mensagem | ✅ Resolvida | #9 |
-| DT-10 `debug=True`, CORS, limite de upload | ✅ API de correção (#9); API de questões no #13 | #9, #13 |
+| DT-10 `debug=True`, CORS, limite de upload | ✅ Resolvida nas duas APIs | #9 (correção), #13 (questões) |
 | DT-11 posições em `pickle` | ⏳ Aberta | — |
 | DT-12 RGB tratado como BGR | ✅ Resolvida | #9 |
 | DT-13 comentários redundantes, variáveis sem uso | ✅ Resolvida | #7 |

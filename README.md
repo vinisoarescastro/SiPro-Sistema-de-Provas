@@ -34,16 +34,18 @@ O sistema é composto por:
 ## Funcionalidades
 
 ### Implementadas
-- [x] Tela de login com autenticação
+- [x] Tela de login (a validação é feita só no frontend; ver [Observações de Segurança](#observações-de-segurança))
 - [x] Dashboard com cards de acesso rápido e resumo do sistema
 - [x] Cadastro de questões (múltipla escolha e verdadeiro/falso) com banco de questões
 - [x] Filtro e exclusão de questões no banco
 - [x] Criação de avaliações com título, data, turno, instruções e questões dinâmicas
 - [x] Geração de prova em PDF com cabeçalho institucional (logo SEDUC-GO)
-- [x] Correção automática de gabarito via câmera (webcam + OpenCV)
+- [x] Correção automática de gabarito com OpenCV (a API aceita a foto enviada pela tela; a pré-visualização da câmera na tela ainda tem um bug conhecido, ver [`docs/como-rodar.md`](./docs/como-rodar.md))
 - [x] Navegação SPA (sem recarregamento de página)
 - [x] Design responsivo (desktop, tablet e mobile)
 - [x] Script `start.bat` para iniciar todo o sistema com um clique
+- [x] Testes automatizados (pytest, Vitest e Playwright) com cobertura acima de 99%
+- [x] Pipeline de CI/CD (GitHub Actions) com subida da aplicação via Docker Compose e publicação das imagens no GitHub Container Registry
 
 ### Em Desenvolvimento
 - [ ] Consulta, edição e importação de questões
@@ -68,10 +70,19 @@ O sistema é composto por:
 ### Backend
 | Tecnologia | Uso |
 |---|---|
-| Python 3.8+ | Linguagem principal do backend |
+| Python 3.10+ | Linguagem principal do backend (testado em 3.10 e 3.12) |
 | Flask | Servidor web e API REST |
-| Flask-CORS | Liberação de requisições cross-origin do frontend |
+| Flask-CORS | CORS restrito ao frontend (origens configuráveis por `SIPRO_CORS_ORIGINS`) |
 | FPDF | Geração de arquivos PDF das provas |
+| gunicorn | Servidor de produção das APIs nas imagens Docker |
+
+### Qualidade e entrega
+| Tecnologia | Uso |
+|---|---|
+| pytest, Vitest, Playwright | Testes do backend, do frontend e de ponta a ponta |
+| ruff, ESLint, mypy, SonarCloud | Análise estática |
+| GitHub Actions | Pipeline de CI/CD |
+| Docker e Docker Compose | Subida da aplicação e imagens publicadas no GitHub Container Registry |
 
 ### Visão Computacional
 | Tecnologia | Uso |
@@ -105,6 +116,9 @@ SiPro-Sistema-de-Provas/
 │   │       └── correcoes/        ← CorrecaoAutomatica.tsx
 │   ├── public/
 │   │   └── img/logos/            ← Logos SEDUC-GO e Governo de Goiás
+│   ├── tests/                    ← Testes Vitest + Testing Library (inclui acessibilidade com axe)
+│   ├── e2e/                      ← Testes de ponta a ponta (Playwright)
+│   ├── Dockerfile                ← Imagem do frontend (build + nginx)
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── tsconfig.json
@@ -113,10 +127,17 @@ SiPro-Sistema-de-Provas/
 │   ├── questoes/
 │   │   ├── app.py                ← API REST: questões, avaliações e PDF (porta 5001)
 │   │   └── questoes.json         ← Persistência de questões (gerado automaticamente)
-│   ├── mainWebcan-web.py         ← API REST: correção automática via câmera (porta 5000)
-│   ├── extrairGabarito.py        ← Módulo de visão computacional (OpenCV)
+│   ├── mainWebcan-web.py         ← API REST: correção automática (porta 5000)
+│   ├── mainWebcan.py             ← Correção ao vivo pela webcam (script de linha de comando)
+│   ├── mainWebcan-stop.py        ← Variante que para na primeira leitura completa
+│   ├── correcao.py               ← Leitura e pontuação do cartão-resposta (usado pela API e pelos scripts)
+│   ├── extrairGabarito.py        ← Localização do cartão na foto (OpenCV)
+│   ├── wsgi_correcao.py          ← Ponto de entrada do gunicorn para a API de correção
 │   ├── campos.pkl                ← Coordenadas dos campos do gabarito
-│   └── resp.pkl                  ← Mapeamento de campos para respostas
+│   ├── resp.pkl                  ← Mapeamento de campos para respostas
+│   ├── tests/                    ← Testes pytest (unidade, integração, contrato, segurança, regressão)
+│   ├── Dockerfile                ← Imagens das duas APIs
+│   └── requirements*.txt         ← Dependências com versões e hashes travados
 │
 ├── qr_codes/
 │   └── gerar-qr-codes.py         ← Gerador de QR Codes para identificação de alunos
@@ -132,8 +153,16 @@ SiPro-Sistema-de-Provas/
 │   ├── c4-component.puml         ← Diagrama C4 Nível 3 (Componentes)
 │   ├── c4-documentacao.md        ← Documentação dos diagramas C4
 │   ├── historia-de-usuario.md    ← HU-01: Cadastrar Questão
-│   └── como-rodar.md             ← Guia de instalação e execução
+│   ├── como-rodar.md             ← Guia de instalação, execução e testes
+│   ├── etapa2-leitura-de-codigo.md        ← Leitura de código e dívida técnica
+│   ├── etapa4-pipeline-cicd.md            ← Pipeline de CI/CD e método de entrega
+│   └── etapa7-comparacao-analise-estatica.md ← Análise estática: antes e depois
 │
+├── scripts/
+│   └── smoke-test.sh             ← Teste de fumaça usado pela pipeline após subir a aplicação
+│
+├── .github/workflows/ci.yml      ← Pipeline de CI/CD (testes, subida e publicação das imagens)
+├── docker-compose.yml            ← Sobe frontend e as duas APIs
 ├── start.bat                     ← Inicializa todo o sistema com um clique
 └── README.md
 ```
@@ -177,9 +206,10 @@ Detalhes completos em [`docs/arquitetura.md`](./docs/arquitetura.md) e [`docs/c4
 
 | Ferramenta | Versão mínima |
 |---|---|
-| Python | 3.8+ |
+| Python | 3.10+ |
 | Node.js | 18+ |
 | npm | 9+ |
+| Docker (opcional) | Para subir tudo com `docker compose` |
 
 ### Instalar dependências (apenas na primeira vez)
 
@@ -200,6 +230,22 @@ Acesse **http://localhost:3000**
 
 ```
 Login: CPF 12345678900 / Senha 12345678
+```
+
+### Iniciar com Docker
+
+```bash
+docker compose up --build
+```
+
+Acesse **http://localhost:3000** no navegador da própria máquina que roda os containers: o frontend chama as APIs em `127.0.0.1`. Atenção: recriar os containers devolve o banco de questões ao conteúdo original (detalhes em [`docs/etapa4-pipeline-cicd.md`](./docs/etapa4-pipeline-cicd.md)).
+
+### Rodar os testes
+
+```bash
+cd python && pip install -r requirements-dev.txt && pytest          # backend
+cd sipro-app && npm test                                            # frontend
+cd sipro-app && npm run e2e:install && npm run e2e                  # ponta a ponta
 ```
 
 Guia completo em [`docs/como-rodar.md`](./docs/como-rodar.md).
@@ -283,21 +329,24 @@ Guia completo em [`docs/como-rodar.md`](./docs/como-rodar.md).
 > Este projeto é um protótipo acadêmico. Os itens abaixo precisam ser resolvidos antes de qualquer uso em produção:
 
 1. **Credenciais hardcoded** — CPF e senha estão fixos no frontend. Qualquer pessoa pode visualizá-los inspecionando o código.
-2. **Autenticação sem backend** — A validação de login é feita no React sem verificação server-side.
-3. **CORS aberto** — Flask-CORS aceita requisições de qualquer origem.
-4. **Gabarito fixo** — As respostas corretas estão hardcoded no servidor de correção.
+2. **Autenticação sem backend** — A validação de login é feita no React sem verificação server-side. Por isso as APIs não exigem autenticação: quem alcançar as portas 5000 e 5001 pode listar, criar e apagar questões. O `docker-compose.yml` publica essas portas em todas as interfaces do host.
+3. **Gabarito fixo por padrão** — A API de correção aceita o gabarito oficial na requisição (`respostas_corretas`), mas a tela ainda não o envia; sem ele, usa o gabarito fixo do código.
+
+Já tratados na etapa 5: CORS restrito ao frontend (configurável por `SIPRO_CORS_ORIGINS`), limite de tamanho de requisição, modo de depuração desligado por padrão e nome de arquivo do PDF sanitizado. O CORS só vale para chamadas feitas pelo navegador.
 
 ---
 
 ## Melhorias Futuras
 
 - [ ] Autenticação segura com backend (JWT)
-- [ ] Banco de dados relacional (SQLite → PostgreSQL)
+- [ ] Banco de dados relacional (SQLite → PostgreSQL), com volume para os dados no Docker
 - [ ] Gabarito dinâmico vinculado à prova gerada
 - [ ] Implementar telas em desenvolvimento (consulta, relatórios, histórico)
 - [ ] Leitura de QR Code para identificar o aluno automaticamente na correção
-- [ ] Testes automatizados (pytest + Vitest)
-- [ ] Dockerizar a aplicação para facilitar o deploy
+- [ ] Corrigir a pré-visualização da câmera na tela de correção
+- [ ] URLs das APIs configuráveis (proxy reverso no nginx), para acesso a partir de outro computador
+- [x] Testes automatizados (pytest + Vitest + Playwright)
+- [x] Dockerizar a aplicação para facilitar o deploy
 
 ---
 
@@ -308,7 +357,10 @@ Guia completo em [`docs/como-rodar.md`](./docs/como-rodar.md).
 | [`docs/arquitetura.md`](./docs/arquitetura.md) | Modelo arquitetural, justificativa e decisões técnicas |
 | [`docs/c4-documentacao.md`](./docs/c4-documentacao.md) | Diagramas C4 (Contexto, Container, Componente) |
 | [`docs/historia-de-usuario.md`](./docs/historia-de-usuario.md) | HU-01: Cadastrar Questão (implementação completa) |
-| [`docs/como-rodar.md`](./docs/como-rodar.md) | Guia de instalação e execução |
+| [`docs/como-rodar.md`](./docs/como-rodar.md) | Guia de instalação, execução e testes |
+| [`docs/etapa2-leitura-de-codigo.md`](./docs/etapa2-leitura-de-codigo.md) | Leitura de código da correção automática e dívida técnica |
+| [`docs/etapa4-pipeline-cicd.md`](./docs/etapa4-pipeline-cicd.md) | Pipeline de CI/CD, método de entrega e limitações |
+| [`docs/etapa7-comparacao-analise-estatica.md`](./docs/etapa7-comparacao-analise-estatica.md) | Análise estática do SonarCloud: antes e depois |
 
 ---
 
