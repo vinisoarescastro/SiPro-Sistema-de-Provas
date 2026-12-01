@@ -1,0 +1,27 @@
+"""Testes unitários do módulo compartilhado python/correcao.py."""
+
+import numpy as np
+import pytest
+
+correcao = pytest.importorskip("correcao")
+
+
+def test_percentual_preenchido_conta_os_pixels_de_tinta():
+    binaria = np.zeros((10, 10), np.uint8)
+    binaria[0:5, 0:10] = 255  # metade de cima com tinta
+    assert correcao.percentual_preenchido(binaria, (0, 0, 10, 10)) == 50.0
+    assert correcao.percentual_preenchido(binaria, (0, 5, 10, 5)) == 0.0
+
+
+def test_indices_marcados_respeita_o_preenchimento_minimo():
+    binaria = np.zeros((10, 30), np.uint8)
+    binaria[0:10, 0:10] = 255   # campo 0: 100%
+    binaria[0:1, 10:20] = 255   # campo 1: 10%, abaixo do mínimo
+    binaria[0:2, 20:30] = 255   # campo 2: 20%, acima do mínimo
+    campos = [(0, 0, 10, 10), (10, 0, 10, 10), (20, 0, 10, 10)]
+    assert correcao.indices_marcados(binaria, campos) == [0, 2]
+
+
+def test_pontuar_vale_pontos_por_acerto():
+    acertos, erros, pontuacao = correcao.pontuar(["1-C", "2-A"], ["1-C", "2-B"])
+    assert (acertos, erros, pontuacao) == (1, 1, correcao.PONTOS_POR_ACERTO)

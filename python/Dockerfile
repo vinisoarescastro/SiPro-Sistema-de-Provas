@@ -27,7 +27,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "app:app"]
 
 # ── API de correção automática (porta 5000) ───────────────────────────
 FROM base AS correcao
-COPY python/extrairGabarito.py python/mainWebcan-web.py python/wsgi_correcao.py \
+COPY python/correcao.py python/extrairGabarito.py python/mainWebcan-web.py python/wsgi_correcao.py \
      python/campos.pkl python/resp.pkl /app/python/
 # A API abre "python/campos.pkl" relativo ao diretório atual, por isso /app.
 WORKDIR /app

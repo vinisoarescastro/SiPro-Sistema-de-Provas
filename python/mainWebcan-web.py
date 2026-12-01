@@ -1,10 +1,9 @@
 from flask import Flask, request, jsonify
-import cv2
 import numpy as np
 import base64
 from io import BytesIO
 from PIL import Image
-import extrairGabarito as exG
+import correcao
 import pickle
 
 app = Flask(__name__)
@@ -22,30 +21,7 @@ def carregar_campos_respostas():
 
 # Função principal de processamento do gabarito
 def processar_gabarito(imagem, campos, respostas, respostasCorretas):
-    gabarito, _ = exG.extrairMaiorCtn(imagem)
-    imgGray = cv2.cvtColor(gabarito, cv2.COLOR_BGR2GRAY)
-    _, imgTh = cv2.threshold(imgGray, 70, 255, cv2.THRESH_BINARY_INV)
-
-    respostas_lidas = []
-    for id, vg in enumerate(campos):
-        x, y, w, h = map(int, vg)
-        campo = imgTh[y:y + h, x:x + w]
-        tamanho = campo.shape[0] * campo.shape[1]
-        pretos = cv2.countNonZero(campo)
-        percentual = round((pretos / tamanho) * 100, 2)
-        if percentual >= 15:
-            respostas_lidas.append(respostas[id])
-
-    acertos = sum(1 for r, c in zip(respostas_lidas, respostasCorretas) if r == c)
-    erros = len(respostasCorretas) - acertos
-    pontuacao = acertos * 6
-
-    return {
-        "respostas_lidas": respostas_lidas,
-        "acertos": acertos,
-        "erros": erros,
-        "pontuacao": pontuacao
-    }
+    return correcao.corrigir(imagem, campos, respostas, respostasCorretas)
 
 @app.route('/processar', methods=['POST'])
 def receber_imagem():
