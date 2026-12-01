@@ -1,0 +1,17 @@
+# Golden file do PDF gerado por /gerar-prova para a fixture `prova_completa` (conftest.py).
+# Cada linha é um trecho que deve aparecer NESTA ORDEM no texto extraído do PDF
+# (espaços e quebras de linha são normalizados antes da comparação).
+# Linhas iniciadas por # são comentários.
+# Se mudar o layout do PDF de propósito, atualize este arquivo e revise o diff no PR.
+SIPRO - Sistema de Provas - SEDUC-GO
+Prova de Matemática
+Data: 2026-12-01 Turno: Matutino
+Instruções: Leia com atenção.
+1. Quanto é 2 + 2?
+a) 3
+b) 4
+d) 5
+2. A Terra é redonda.
+( ) Verdadeiro ( ) Falso
+3. Explique a fotossíntese.
+Página 1

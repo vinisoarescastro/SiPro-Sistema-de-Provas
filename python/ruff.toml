@@ -1,0 +1,12 @@
+# Linha de base: só erros reais (sintaxe, nomes indefinidos, imports/variáveis não usados).
+# O código legado tem espaços no fim de linha e linhas longas; endureça as regras aos poucos
+# (por exemplo adicionando "W", "E501" ou "I") conforme o código for limpo.
+target-version = "py38"
+extend-exclude = ["tests/golden"]
+
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+# Código legado com imports sobrando; remova a linha abaixo ao corrigir o arquivo.
+"gerarProvas/app.py" = ["F401"]

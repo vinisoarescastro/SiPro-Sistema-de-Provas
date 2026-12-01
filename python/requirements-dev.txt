@@ -1,4 +1,15 @@
+# Dependências da aplicação usadas pelos testes
 flask
 flask-cors
 fpdf
+opencv-python-headless
+numpy
+pillow
+
+# Ferramentas de teste e qualidade
 pytest
+pytest-cov
+pypdf
+jsonschema
+ruff
+mypy
