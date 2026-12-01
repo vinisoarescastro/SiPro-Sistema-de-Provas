@@ -71,7 +71,7 @@ Esse estágio pega erros que os testes não pegam: dependência faltando na imag
 
 ### Estágio 3: entrega (`publicar`)
 
-Só roda em **push** (merge na `main` ou tag de versão), nunca em PR: código que ainda não foi revisado não deve virar artefato de entrega. Também depende da `subida`, então só se publica uma imagem que comprovadamente sobe.
+Só roda em **push** (merge na `main` ou tag de versão), nunca em PR: código que ainda não foi revisado não deve virar artefato de entrega. Também depende da `subida`, então só se publica código que acabou de construir e subir com sucesso. As imagens são reconstruídas neste job a partir do mesmo commit e das mesmas dependências travadas; não se reaproveita a imagem exata que foi testada.
 
 As três imagens são construídas e publicadas em paralelo no **GitHub Container Registry** (`ghcr.io/vinisoarescastro/sipro-questoes`, `sipro-correcao` e `sipro-frontend`):
 
@@ -93,27 +93,39 @@ A autenticação usa o `GITHUB_TOKEN` que o próprio GitHub Actions fornece, com
 Escolhemos **Entrega Contínua** porque:
 
 1. **O SIPRO é usado em contexto escolar.** Trocar a versão no meio de uma aplicação de provas ou de uma correção pode atrapalhar professores. Faz sentido que alguém escolha o momento (por exemplo, fora do período de provas).
-2. **A correção automática ainda tem defeitos conhecidos** (etapa 2: DT-01 a DT-04). Um deploy automático em produção espalharia esses defeitos sem filtro; com entrega contínua, a versão fica pronta e a equipe decide se ela é boa o bastante.
-3. **Não há servidor de produção da escola à disposição do grupo.** Com as imagens publicadas, qualquer servidor com Docker coloca o sistema no ar com dois comandos, sem depender de um provedor de nuvem específico.
+2. **O sistema teve defeitos graves e ainda tem limitações conhecidas.** Na etapa 2 a correção automática apresentou DT-01 a DT-04 (corrigidos na etapa 5), e a seção 6 lista o que continua em aberto. Um deploy automático em produção espalharia esses problemas sem filtro; com entrega contínua, a versão fica pronta e a equipe decide se ela é boa o bastante.
+3. **Não há servidor de produção da escola à disposição do grupo.** Com as imagens publicadas, uma máquina com Docker coloca o sistema no ar com dois comandos, sem depender de um provedor de nuvem específico. Hoje o navegador precisa estar na mesma máquina dos containers (ver seção 6).
 4. **Passar para implantação contínua depois é simples**: basta acrescentar um job após `publicar` que acesse o servidor e execute os comandos da seção 4.
 
 ## 4. Como colocar em produção (o passo manual da entrega contínua)
 
-No servidor, com Docker instalado e o arquivo `docker-compose.yml` do repositório:
+Na máquina que vai rodar o sistema, com Docker instalado e o arquivo `docker-compose.yml` do repositório:
+
+> **Atenção: atualizar apaga as questões cadastradas.** O banco de questões (`questoes.json`) fica dentro da imagem. Quando o `docker compose up -d` recria o container depois de um `pull` com imagem nova, o banco volta ao conteúdo original. Antes de atualizar, guarde uma cópia:
+>
+> ```bash
+> docker compose cp questoes:/app/python/questoes/questoes.json ./backup-questoes.json
+> ```
+>
+> A restauração é manual; não há comando pronto para ela.
 
 ```bash
 docker compose pull          # baixa as imagens publicadas pelo pipeline
 docker compose up -d         # sobe (ou atualiza) os três serviços
 ```
 
+Os pacotes do GitHub Container Registry podem ser criados como **privados**. Nesse caso, o `pull` exige `docker login ghcr.io` (com um token que tenha a permissão `read:packages`) ou que os pacotes sejam tornados públicos nas configurações de cada um.
+
 Para fixar uma versão específica, ou voltar para uma anterior:
 
 ```bash
 SIPRO_TAG=2.0.0 docker compose up -d
-SIPRO_TAG=sha-5e64bfd docker compose up -d
+SIPRO_TAG=sha-<commit> docker compose up -d   # <commit> são os 7 primeiros caracteres do commit
 ```
 
-A aplicação fica em `http://<servidor>:3000`, com as APIs nas portas 5000 e 5001.
+Só existem imagens para os commits que chegaram ao job `publicar`: merges feitos em sequência rápida podem ter o pipeline cancelado pela fila (`concurrency`), e então só o último commit é publicado.
+
+A aplicação fica em `http://localhost:3000`, na máquina que roda os containers. O frontend chama as APIs em `127.0.0.1` (portas 5000 e 5001), então abrir a página a partir de outro computador, por exemplo uma VPS, ainda não é suportado (ver seção 6).
 
 ## 5. Decisões de segurança nas imagens
 
@@ -122,8 +134,12 @@ A aplicação fica em `http://<servidor>:3000`, com as APIs nas portas 5000 e 50
 - Dependências de produção separadas das de teste ([`python/requirements.txt`](../python/requirements.txt)), também travadas com hash.
 - Os Dockerfiles copiam arquivos específicos, em vez da pasta inteira, para que testes e arquivos locais não entrem nas imagens.
 
-## 6. Limitações conhecidas (entradas para a etapa 5)
+## 6. Limitações conhecidas (estado após a etapa 5)
 
-- A API de correção procura `python/campos.pkl` relativo ao diretório atual (DT-04), por isso a imagem roda a partir de `/app`. O ponto de entrada `wsgi_correcao.py` existe só porque o arquivo `mainWebcan-web.py` tem hífen no nome. Os dois desvios podem ser eliminados na refatoração.
-- O banco de questões é um arquivo JSON dentro do container: recriar o container volta ao conteúdo original. Tornar o caminho configurável permitiria guardar os dados num volume.
-- A API de correção não habilita CORS, então o navegador bloqueia a chamada feita pelo frontend. A API está no ar (o teste de fumaça confirma), mas a funcionalidade só vai funcionar de ponta a ponta depois das correções da etapa 5.
+- **Banco de questões dentro do container:** é um arquivo JSON, e recriar o container volta ao conteúdo original (ver o aviso da seção 4). Tornar o caminho configurável por variável de ambiente e montar um volume só no diretório de dados resolveria.
+- **URLs das APIs fixas no frontend** (`127.0.0.1:5000` e `127.0.0.1:5001`): o sistema só funciona quando o navegador roda na mesma máquina dos containers. Para acesso remoto, por exemplo numa VPS, uma refatoração possível é usar caminhos relativos com um proxy reverso no nginx, o que também dispensaria o CORS. A câmera, por sua vez, só funciona em HTTPS ou em `localhost`.
+- **Portas publicadas em todas as interfaces:** o `docker-compose.yml` expõe as portas 5000 e 5001 no host inteiro. A API de questões continua sem autenticação e com CORS aberto (no container o gunicorn não ativa o modo de depuração, mas `python app.py` ainda usa `debug=True`).
+- **Correção pela tela ainda não funciona de ponta a ponta:** a API de correção passou a aceitar o que o frontend envia (etapa 5, PR #9), mas o `<video>` da tela não recebe o stream da câmera (bug conhecido, documentado em `CorrecaoAutomatica.test.tsx`).
+- **O teste de fumaça só confere que a API de correção está no ar** (`GET /processar` devolve 405). Ele não envia uma imagem, então não prova que a leitura dos arquivos `.pkl` e o OpenCV funcionam dentro da imagem. Um `POST /processar` com uma imagem de `python/tests/golden/gabaritos/` fecharia essa lacuna.
+- **Ponto de entrada próprio da correção:** `wsgi_correcao.py` existe porque `mainWebcan-web.py` tem hífen no nome e o gunicorn importa módulos por nome. A DT-04 (caminho dos `.pkl` relativo ao diretório atual) foi corrigida no PR #9, e o `WORKDIR /app` do Dockerfile deixou de ser necessário, embora seja inofensivo.
+- **CORS da API de correção** agora é restrito ao frontend (`http://localhost:3000` e `http://127.0.0.1:3000`) e configurável com `SIPRO_CORS_ORIGINS` (ver `como-rodar.md`).

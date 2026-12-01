@@ -48,6 +48,11 @@ docker compose up --build        # constrói a partir do código
 docker compose pull && docker compose up -d   # ou usa as imagens publicadas pelo pipeline
 ```
 
+Acesse **http://localhost:3000** no navegador da própria máquina que roda os containers. O frontend chama as APIs em `127.0.0.1`, então abrir a página a partir de outro computador (por exemplo, uma VPS) ainda não funciona.
+
+> **Atenção:** o banco de questões fica dentro da imagem. Recriar o container (por exemplo, `docker compose up -d` depois de um `pull` com imagem nova) devolve o banco ao conteúdo original. Guarde uma cópia antes de atualizar:
+> `docker compose cp questoes:/app/python/questoes/questoes.json ./backup-questoes.json`
+
 Detalhes em [etapa4-pipeline-cicd.md](etapa4-pipeline-cicd.md).
 
 ---
@@ -73,6 +78,17 @@ python mainWebcan-web.py
 cd sipro-app
 npm run dev
 ```
+
+---
+
+## Variáveis de ambiente da API de correção
+
+| Variável | Padrão | Efeito |
+|---|---|---|
+| `SIPRO_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Origens que o navegador pode usar para chamar `/processar`, separadas por vírgula e **sem espaços**. Defina-a se o frontend for servido em outro endereço. |
+| `FLASK_DEBUG` | (vazia) | Com `FLASK_DEBUG=1`, `python mainWebcan-web.py` inicia em modo de depuração. Sem ela, o modo de depuração fica desligado. |
+
+A API também limita o corpo da requisição a 10 MB e aceita o campo opcional `respostas_corretas` (por exemplo, `["1-C", "2-B"]`); sem ele, usa o gabarito padrão do código.
 
 ---
 
@@ -172,21 +188,31 @@ ao corrigir o bug, o teste passa a "falhar por passar", lembrando de remover a m
 
 | Área | Problema | Teste |
 |---|---|---|
-| Correção | O frontend envia só o base64, o backend espera o prefixo `data:image/...;base64,` (HTTP 500 em toda correção pela tela) | `test_contrato_api.py` |
-| Correção | `start.bat` inicia a API dentro de `python/`, mas os `.pkl` são lidos de `python/campos.pkl` | `test_correcao_api.py` |
-| Correção | `mainWebcan-web.py` não usa CORS | `test_correcao_api.py` |
-| Correção | Questão em branco ou marcação dupla desloca as demais respostas | golden set |
-| Correção | JSON malformado, campo ausente ou foto sem gabarito retornam 500 | `test_correcao_api.py` |
 | API de questões | `/gerar-prova` não apaga o PDF temporário | `test_api_infra.py` |
 | API de questões | Escritas simultâneas perdem dados; `_save` não é atômico | `test_api_infra.py` |
 | API de questões | Tipos errados no JSON geram 500; gabarito booleano/inteiro e `nivel` inválido são aceitos | `test_api_infra.py`, `test_contrato_api.py` |
 | PDF | Caracteres fora do Latin-1 (como o travessão) e mais de 5 alternativas geram 500 | `test_pdf_conteudo.py` |
 | PDF | Questão do banco enviada ao `/gerar-prova` sai sem alternativas | `test_contrato_api.py` |
-| Segurança | Sem autenticação, credenciais fixas no frontend, CORS aberto, sem limite de corpo, `debug=True`, título sem sanitizar no nome do arquivo | `test_seguranca.py` |
+| Segurança | Sem autenticação e credenciais fixas no frontend; na API de questões, CORS aberto, sem limite de corpo e `debug=True`; título da prova sem sanitizar no nome do arquivo | `test_seguranca.py` |
 | Frontend | A mensagem de sucesso do cadastro nunca aparece | `QuestoesCadastrar.test.tsx` |
 | Frontend | Gabarito fica desalinhado quando há alternativa vazia antes da correta | `QuestoesCadastrar.test.tsx` |
 | Frontend | O `<video>` nunca recebe o stream da câmera | `CorrecaoAutomatica.test.tsx` |
-| Acessibilidade | Rótulos sem `htmlFor`, `select` sem rótulo, botão só com ícone | `acessibilidade.test.tsx` |
+| Acessibilidade | Em Cadastrar Questão, o `<select>` do filtro não tem rótulo e o botão da lupa não tem nome acessível | `acessibilidade.test.tsx` |
+
+#### Corrigidos na etapa 5
+
+Estes problemas já tiveram o `xfail` removido (o teste agora passa e protege contra regressão):
+
+| Problema | Corrigido em |
+|---|---|
+| Questão em branco ou marcação dupla desloca as demais respostas (DT-01) | PR #8 |
+| O backend exigia o prefixo `data:image/...;base64,` que o frontend não envia | PR #9 |
+| `start.bat` inicia a API dentro de `python/` e os `.pkl` não eram encontrados (DT-04) | PR #9 |
+| API de correção sem CORS, sem limite de corpo e com `debug=True` fixo | PR #9 |
+| JSON malformado, campo ausente ou foto sem gabarito retornavam 500 (agora 400/422) | PR #9 |
+| Rótulos sem `htmlFor` em Criar Avaliação (teste axe) | PR #11 |
+
+A etapa 5 também removeu o gerador de provas legado `python/gerarProvas/app.py` (PR #10) e extraiu o algoritmo de leitura para `python/correcao.py` (PR #7).
 
 ### Escrevendo novos testes
 
