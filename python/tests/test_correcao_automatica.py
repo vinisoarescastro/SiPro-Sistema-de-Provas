@@ -23,16 +23,11 @@ def test_campos_e_respostas_tem_vinte_posicoes_alinhadas(campos_e_respostas):
     assert respostas[0] == "1-A" and respostas[-1] == "5-D"
 
 
-def test_arquivo_ausente_levanta_erro_descritivo(correcao_module, tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    with pytest.raises(Exception, match="Erro ao carregar arquivos"):
-        correcao_module.carregar_campos_respostas()
+def test_arquivo_ausente_levanta_erro_descritivo(correcao_module, tmp_path):
+    with pytest.raises(FileNotFoundError, match="Erro ao carregar arquivos"):
+        correcao_module.carregar_campos_respostas(pasta=tmp_path)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: o caminho 'python/campos.pkl' é relativo ao diretório atual, mas o start.bat "
-    "executa 'cd python && python mainWebcan-web.py'. Resultado: toda correção retorna 500."
-))
 def test_carrega_pickles_quando_executado_de_dentro_de_python(correcao_module, monkeypatch):
     monkeypatch.chdir(PYTHON_DIR)
     campos, respostas = correcao_module.carregar_campos_respostas()

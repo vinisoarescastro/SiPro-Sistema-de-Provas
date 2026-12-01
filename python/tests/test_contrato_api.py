@@ -216,10 +216,6 @@ def test_resposta_do_processar_tem_os_campos_da_interface_resultado(
         assert isinstance(dados[campo], (int, float)), campo
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG de contrato CRÍTICO: o frontend envia só o base64 (faz canvas.toDataURL(...).split(',')[1]), "
-    "mas o backend faz imagem.split(',')[1] esperando o prefixo 'data:image/jpeg;base64,'. "
-    "Resultado: 'list index out of range' e HTTP 500 em toda correção feita pela tela."))
 def test_processar_aceita_o_base64_puro_que_o_frontend_envia(
         correcao_client, monkeypatch, gerador_gabarito):
     monkeypatch.chdir(REPO_ROOT)

@@ -29,7 +29,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "app:app"]
 FROM base AS correcao
 COPY python/correcao.py python/extrairGabarito.py python/mainWebcan-web.py python/wsgi_correcao.py \
      python/campos.pkl python/resp.pkl /app/python/
-# A API abre "python/campos.pkl" relativo ao diretório atual, por isso /app.
+# Os arquivos de layout (.pkl) são localizados a partir do próprio script.
 WORKDIR /app
 USER sipro
 EXPOSE 5000

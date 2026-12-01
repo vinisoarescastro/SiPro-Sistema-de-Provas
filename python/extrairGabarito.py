@@ -10,6 +10,10 @@ CONSTANTE_LIMIAR = 12
 TAMANHO_RECORTE = (400, 500)
 
 
+class GabaritoNaoEncontrado(ValueError):
+    """A foto não tem nenhum objeto que possa ser o cartão-resposta."""
+
+
 def extrairMaiorCtn(img):
     """Recorta o maior objeto da foto, que se supõe ser o cartão-resposta.
 
@@ -22,6 +26,8 @@ def extrairMaiorCtn(img):
     # Engrossa os traços para fechar pequenas falhas no contorno do cartão.
     bordas = cv2.dilate(bordas, np.ones((2, 2), np.uint8))
     contornos, _ = cv2.findContours(bordas, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not contornos:
+        raise GabaritoNaoEncontrado("nenhum contorno encontrado na imagem")
 
     maior = max(contornos, key=cv2.contourArea)
     x, y, w, h = cv2.boundingRect(maior)

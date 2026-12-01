@@ -67,17 +67,19 @@ def test_api_de_questoes_limita_tamanho_do_corpo(questoes_module):
     assert questoes_module.app.config.get("MAX_CONTENT_LENGTH")
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "RISCO: /processar decodifica imagens base64 sem limite de tamanho. "
-    "Defina app.config['MAX_CONTENT_LENGTH']."))
 def test_api_de_correcao_limita_tamanho_do_corpo(correcao_module):
     assert correcao_module.app.config.get("MAX_CONTENT_LENGTH")
 
 
-@pytest.mark.xfail(strict=True, reason=(
+_DEBUG_FIXO = pytest.mark.xfail(strict=True, reason=(
     "RISCO: app.run(debug=True) habilita o depurador interativo do Werkzeug, que permite "
     "execução remota de código se o servidor for exposto. Use debug só via variável de ambiente."))
-@pytest.mark.parametrize("caminho", [QUESTOES_APP, CORRECAO_APP], ids=["questoes", "correcao"])
+
+
+@pytest.mark.parametrize("caminho", [
+    pytest.param(QUESTOES_APP, id="questoes", marks=_DEBUG_FIXO),
+    pytest.param(CORRECAO_APP, id="correcao"),
+])
 def test_servidor_nao_inicia_com_debug_fixo(caminho):
     with open(caminho, encoding="utf-8") as f:
         assert "debug=True" not in f.read()
