@@ -46,9 +46,6 @@ def test_login_nao_tem_credenciais_fixas_no_codigo():
 
 # ── CORS, limites e modo debug ────────────────────────────────
 
-@pytest.mark.xfail(strict=True, reason=(
-    "RISCO: CORS(app) sem configuração libera qualquer origem ('*'). "
-    "Restrinja a origens conhecidas, por exemplo CORS(app, origins=['http://localhost:3000'])."))
 def test_cors_nao_libera_origens_desconhecidas(client):
     resp = client.get("/questoes", headers={"Origin": ORIGEM_ESTRANHA})
     permitido = resp.headers.get("Access-Control-Allow-Origin")
@@ -60,9 +57,6 @@ def test_cors_continua_permitindo_o_frontend_legitimo(client):
     assert resp.headers.get("Access-Control-Allow-Origin") in ("*", ORIGEM_FRONT)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "RISCO: sem MAX_CONTENT_LENGTH a API aceita corpos de qualquer tamanho (negação de "
-    "serviço por memória/disco). Defina app.config['MAX_CONTENT_LENGTH']."))
 def test_api_de_questoes_limita_tamanho_do_corpo(questoes_module):
     assert questoes_module.app.config.get("MAX_CONTENT_LENGTH")
 
@@ -71,15 +65,7 @@ def test_api_de_correcao_limita_tamanho_do_corpo(correcao_module):
     assert correcao_module.app.config.get("MAX_CONTENT_LENGTH")
 
 
-_DEBUG_FIXO = pytest.mark.xfail(strict=True, reason=(
-    "RISCO: app.run(debug=True) habilita o depurador interativo do Werkzeug, que permite "
-    "execução remota de código se o servidor for exposto. Use debug só via variável de ambiente."))
-
-
-@pytest.mark.parametrize("caminho", [
-    pytest.param(QUESTOES_APP, id="questoes", marks=_DEBUG_FIXO),
-    pytest.param(CORRECAO_APP, id="correcao"),
-])
+@pytest.mark.parametrize("caminho", [QUESTOES_APP, CORRECAO_APP], ids=["questoes", "correcao"])
 def test_servidor_nao_inicia_com_debug_fixo(caminho):
     with open(caminho, encoding="utf-8") as f:
         assert "debug=True" not in f.read()
@@ -87,9 +73,6 @@ def test_servidor_nao_inicia_com_debug_fixo(caminho):
 
 # ── Path traversal e nome de arquivo ──────────────────────────
 
-@pytest.mark.xfail(strict=True, reason=(
-    "FALHA: o título da prova vira o nome do arquivo no cabeçalho Content-Disposition sem "
-    "sanitização ('../../etc/passwd.pdf'). Use werkzeug.utils.secure_filename."))
 def test_titulo_com_path_traversal_nao_vaza_para_o_nome_do_arquivo(client, pdfs_temporarios):
     resp = client.post("/gerar-prova", json={"titulo": "../../etc/passwd", "questoes": []})
     assert resp.status_code == 200
