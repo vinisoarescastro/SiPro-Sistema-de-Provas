@@ -4,7 +4,7 @@
 **Disciplina:** Implantação e Entrega de Software, 2026/2\
 **Curso:** Engenharia de Software\
 **Professora:** Sofia Costa Paiva\
-**Integrantes:** Vinícius Soares, Amanda Souza e [preencher]\
+**Integrantes:** Vinícius Soares, Amanda Souza e Ronald\
 **Repositório:** <https://github.com/vinisoarescastro/SiPro-Sistema-de-Provas>\
 **Data:** 1º de dezembro de 2026
 
