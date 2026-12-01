@@ -7,7 +7,6 @@ import pytest
 
 from caminhos import (  # noqa: F401  (reexportados para os testes)
     CORRECAO_APP,
-    GERAR_PROVAS_APP,
     GOLDEN_DIR,
     PYTHON_DIR,
     QUESTOES_APP,
@@ -38,12 +37,6 @@ def correcao_module():
     pytest.importorskip("cv2")
     pytest.importorskip("PIL")
     return _carregar_modulo("sipro_correcao_web", CORRECAO_APP)
-
-
-@pytest.fixture(scope="session")
-def gerar_provas_module():
-    """Carrega a versão legada python/gerarProvas/app.py."""
-    return _carregar_modulo("sipro_gerar_provas_app", GERAR_PROVAS_APP)
 
 
 @pytest.fixture(scope="session")

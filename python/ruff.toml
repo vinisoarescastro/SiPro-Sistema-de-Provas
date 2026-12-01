@@ -6,7 +6,3 @@ extend-exclude = ["tests/golden"]
 
 [lint]
 select = ["E9", "F"]
-
-[lint.per-file-ignores]
-# Código legado com imports sobrando; remova a linha abaixo ao corrigir o arquivo.
-"gerarProvas/app.py" = ["F401"]
