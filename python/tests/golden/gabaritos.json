@@ -167,8 +167,7 @@
       "acertos": 4,
       "erros": 1,
       "pontuacao": 24
-    },
-    "xfail": "BUG: respostas lidas são comparadas por posição (zip), então uma questão em branco desloca todas as seguintes"
+    }
   },
   {
     "id": "dupla_marcacao",
@@ -185,8 +184,7 @@
       "acertos": 4,
       "erros": 1,
       "pontuacao": 24
-    },
-    "xfail": "BUG: marca dupla gera uma resposta a mais e desloca as seguintes"
+    }
   },
   {
     "id": "real_recorte",

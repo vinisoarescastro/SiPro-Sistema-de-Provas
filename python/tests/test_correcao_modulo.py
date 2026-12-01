@@ -25,3 +25,20 @@ def test_indices_marcados_respeita_o_preenchimento_minimo():
 def test_pontuar_vale_pontos_por_acerto():
     acertos, erros, pontuacao = correcao.pontuar(["1-C", "2-A"], ["1-C", "2-B"])
     assert (acertos, erros, pontuacao) == (1, 1, correcao.PONTOS_POR_ACERTO)
+
+
+CORRETAS = ["1-C", "2-B", "3-D", "4-A", "5-C"]
+
+
+def test_questao_em_branco_nao_desloca_as_seguintes():
+    # Q2 em branco: antes o zip comparava "3-D" com "2-B" e dava 1 acerto
+    assert correcao.pontuar(["1-C", "3-D", "4-A", "5-C"], CORRETAS)[:2] == (4, 1)
+
+
+def test_marcacao_dupla_anula_so_a_propria_questao():
+    lidas = ["1-A", "1-C", "2-B", "3-D", "4-A", "5-C"]
+    assert correcao.pontuar(lidas, CORRETAS)[:2] == (4, 1)
+
+
+def test_ordem_das_respostas_lidas_nao_importa():
+    assert correcao.pontuar(list(reversed(CORRETAS)), CORRETAS)[:2] == (5, 0)
