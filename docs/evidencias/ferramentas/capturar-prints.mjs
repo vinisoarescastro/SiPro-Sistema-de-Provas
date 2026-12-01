@@ -40,6 +40,8 @@ const alvos = [
   ['etapa7/01-sonar-resumo-depois.png', `${SQ}/summary/overall?id=${K}&branch=main`, { h: 1100, espera: 8000 }],
   ['etapa7/02-sonar-visao-geral-depois.png', `${SQ}/project/overview?id=${K}`, { h: 1300, espera: 8000 }],
   ['etapa7/03-sonar-problemas-abertos.png', `${SQ}/project/issues?id=${K}&issueStatuses=OPEN%2CCONFIRMED`, { h: 1000, espera: 8000 }],
+  ['etapa8/01-tags.png', `${GH}/tags`, {}],
+  ['etapa8/02-pipeline-da-tag-v2.png', `${GH}/actions/runs/46718995807`, { h: 1000 }],
 ];
 
 const so = process.argv[3]; // opcional: só os arquivos que contêm este texto
