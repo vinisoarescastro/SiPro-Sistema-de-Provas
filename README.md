@@ -369,7 +369,7 @@ Documentos da entrega:
 **Vinícius Soares Castro**, autor original do sistema
 Universidade Federal de Goiás, disciplina de Arquitetura de Software (2026/1)
 
-**Vinícius Soares, Amanda Souza e Ronald**
+**Vinícius Soares, Amanda Souza e  Marcello Ronald**
 Universidade Federal de Goiás, disciplina de Implantação e Entrega de Software (2026/2)
 
 SEDUC-GO, Secretaria de Educação do Estado de Goiás
