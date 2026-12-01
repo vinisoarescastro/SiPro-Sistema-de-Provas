@@ -40,16 +40,41 @@ def test_processar_gabarito_parcial(correcao_client, na_raiz_do_repo, gerador_ga
     assert resp.get_json()["acertos"] == 3
 
 
-def test_imagem_corrompida_retorna_500_com_mensagem(correcao_client, na_raiz_do_repo):
+def test_imagem_corrompida_retorna_400_com_mensagem(correcao_client, na_raiz_do_repo):
+    # Arquivo que não é imagem é erro de quem enviou (400), não falha do servidor (500)
     lixo = "data:image/png;base64," + base64.b64encode(b"isto nao e uma imagem").decode()
     resp = correcao_client.post("/processar", json={"imagem": lixo})
-    assert resp.status_code == 500
+    assert resp.status_code == 400
     assert "erro" in resp.get_json()
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: com o servidor iniciado como no start.bat (cwd = python/) todas as chamadas "
-    "retornam 500 'No such file or directory: python/campos.pkl'."))
+def test_erro_interno_nao_expoe_detalhes(correcao_client, correcao_module, monkeypatch,
+                                         gerador_gabarito):
+    def falhar(*_):
+        raise RuntimeError("detalhe interno: /caminho/secreto")
+
+    monkeypatch.setattr(correcao_module, "processar_gabarito", falhar)
+    corpo = {"imagem": _data_url(gerador_gabarito.desenhar(gerador_gabarito.CORRETAS))}
+    resp = correcao_client.post("/processar", json=corpo)
+    assert resp.status_code == 500
+    assert "secreto" not in resp.get_data(as_text=True)
+
+
+def test_gabarito_oficial_pode_vir_na_requisicao(correcao_client, gerador_gabarito):
+    corpo = {
+        "imagem": _data_url(gerador_gabarito.desenhar(["1-A", "2-A", "3-A", "4-A", "5-A"])),
+        "respostas_corretas": ["1-A", "2-A", "3-A", "4-A", "5-A"],
+    }
+    resp = correcao_client.post("/processar", json=corpo)
+    assert resp.status_code == 200
+    assert resp.get_json()["acertos"] == 5
+
+
+def test_gabarito_oficial_invalido_retorna_422(correcao_client, gerador_gabarito):
+    corpo = {"imagem": _data_url(gerador_gabarito.desenhar([])), "respostas_corretas": "1-A"}
+    assert correcao_client.post("/processar", json=corpo).status_code == 422
+
+
 def test_processar_funciona_quando_iniciado_de_dentro_de_python(
         correcao_client, monkeypatch, gerador_gabarito):
     monkeypatch.chdir(PYTHON_DIR)
@@ -57,25 +82,16 @@ def test_processar_funciona_quando_iniciado_de_dentro_de_python(
     assert correcao_client.post("/processar", json=corpo).status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: request.json com JSON malformado levanta BadRequest, que o except genérico "
-    "transforma em 500. O correto é 400."))
 def test_json_malformado_retorna_400(correcao_client):
     resp = correcao_client.post("/processar", data="{nao e json", content_type="application/json")
     assert resp.status_code == 400
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: campo 'imagem' ausente gera AttributeError ('NoneType' ... 'split') e HTTP 500; "
-    "o correto é 400/422."))
 def test_sem_campo_imagem_retorna_erro_de_cliente(correcao_client):
     resp = correcao_client.post("/processar", json={})
     assert resp.status_code in (400, 422)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: foto sem nenhum gabarito (parede, mesa vazia) gera ValueError em max() e HTTP 500. "
-    "Deveria ser um erro de cliente com mensagem amigável."))
 def test_imagem_sem_gabarito_retorna_erro_de_cliente(correcao_client, na_raiz_do_repo):
     import numpy as np
     branca = np.full((300, 300, 3), 255, np.uint8)
@@ -83,15 +99,11 @@ def test_imagem_sem_gabarito_retorna_erro_de_cliente(correcao_client, na_raiz_do
     assert resp.status_code in (400, 422)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "BUG: mainWebcan-web.py não usa flask-cors. O frontend (localhost:3000) chama a API em "
-    "127.0.0.1:5000, então o navegador bloqueia a resposta por CORS."))
 def test_cors_permite_a_origem_do_frontend(correcao_client):
     resp = correcao_client.post("/processar", json={}, headers={"Origin": ORIGEM_FRONT})
     assert resp.headers.get("Access-Control-Allow-Origin") in ("*", ORIGEM_FRONT)
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: sem CORS o preflight (OPTIONS) do POST JSON falha.")
 def test_cors_preflight_do_post_json(correcao_client):
     resp = correcao_client.options("/processar", headers={
         "Origin": ORIGEM_FRONT,
