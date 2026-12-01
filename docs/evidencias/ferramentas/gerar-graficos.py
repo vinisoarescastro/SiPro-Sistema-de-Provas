@@ -1,11 +1,10 @@
 """Gera os gráficos de evolução (SVG) a partir dos dados do SonarCloud e do CI.
 
-Uso: python graficos.py <pasta-de-saida>
+Uso: python gerar-graficos.py   (grava em docs/evidencias/etapa7/)
 """
-import sys
 from pathlib import Path
 
-OUT = Path(sys.argv[1])
+OUT = Path(__file__).resolve().parent.parent / "etapa7"
 OUT.mkdir(parents=True, exist_ok=True)
 
 FONTE = "font-family='Segoe UI, Helvetica, Arial, sans-serif'"
