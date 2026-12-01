@@ -44,7 +44,7 @@ criada=$(curl -fsS -X POST "$QUESTOES/questoes" -H 'Content-Type: application/js
 id=$(sed -n 's/.*"id": *"\([^"]*\)".*/\1/p' <<< "$criada")
 [[ -n $id ]] || falhar "POST /questoes não devolveu o id: $criada"
 buscada=$(curl -fsS "$QUESTOES/questoes/$id")
-# Confere pelo id: o Flask escapa acentos no JSON ("fumaça").
+# Confere pelo id: o Flask escapa os acentos no JSON (ç vira ç).
 [[ $buscada == *"$id"* ]] || falhar "questão criada não foi encontrada: $buscada"
 curl -fsS -X DELETE "$QUESTOES/questoes/$id" > /dev/null
 
