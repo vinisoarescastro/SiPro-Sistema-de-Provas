@@ -129,7 +129,8 @@ describe('App: autenticação e navegação', () => {
     const secao = container.querySelector('.nav-section-items') as HTMLElement;
     expect(secao).toHaveClass('open');
 
-    await user.click(screen.getByRole('button', { name: /^Questões$/ }));
+    // o cabeçalho da seção (aria-expanded), não o item "Questões" de Relatórios
+    await user.click(screen.getByRole('button', { name: /^Questões$/, expanded: true }));
 
     expect(secao).not.toHaveClass('open');
   });

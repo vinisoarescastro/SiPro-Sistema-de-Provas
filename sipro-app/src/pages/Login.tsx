@@ -58,7 +58,6 @@ export default function Login({ onLogin }: LoginProps) {
                   value={emailCpf}
                   onChange={e => setEmailCpf(e.target.value)}
                   autoComplete="username"
-                  autoFocus
                   required
                 />
               </div>

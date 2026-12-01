@@ -80,7 +80,14 @@ export default function Sidebar({ currentPage, navigate, onLogout, isOpen, onClo
 
   return (
     <>
-      {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
+      {isOpen && (
+        <button
+          type="button"
+          className="sidebar-overlay"
+          aria-label="Fechar menu"
+          onClick={onClose}
+        />
+      )}
       <aside className={`sidebar${isOpen ? ' open' : ''}`}>
         {/* Logo */}
         <div className="sidebar-logo">
@@ -97,14 +104,16 @@ export default function Sidebar({ currentPage, navigate, onLogout, isOpen, onClo
         <div className="sidebar-nav-wrapper">
         <nav className="sidebar-nav">
           {/* Home link */}
-          <div
+          <button
+            type="button"
             className={`nav-item${currentPage === 'home' ? ' active' : ''}`}
-            style={{ margin: '4px 8px 8px', fontWeight: 600 }}
+            style={{ margin: '4px 8px 8px', width: 'calc(100% - 16px)', fontWeight: 600 }}
+            aria-current={currentPage === 'home' ? 'page' : undefined}
             onClick={() => handleItemClick('home')}
           >
             <span className="nav-item-icon"><i className="bi bi-house" /></span>
             <span className="nav-item-label">Início</span>
-          </div>
+          </button>
 
           {navSections.map(section => {
             const isOpen = openSections.includes(section.id);
@@ -114,6 +123,7 @@ export default function Sidebar({ currentPage, navigate, onLogout, isOpen, onClo
                   className="nav-section-header"
                   onClick={() => toggleSection(section.id)}
                   type="button"
+                  aria-expanded={isOpen}
                 >
                   <span
                     className="nav-section-dot"
@@ -125,15 +135,17 @@ export default function Sidebar({ currentPage, navigate, onLogout, isOpen, onClo
 
                 <div className={`nav-section-items${isOpen ? ' open' : ''}`}>
                   {section.items.map(item => (
-                    <div
+                    <button
+                      type="button"
                       key={item.id}
                       className={`nav-item${currentPage === item.id ? ' active' : ''}`}
+                      aria-current={currentPage === item.id ? 'page' : undefined}
                       onClick={() => handleItemClick(item.id)}
                     >
                       <span className="nav-item-icon"><i className={`bi ${item.icon}`} /></span>
                       <span className="nav-item-label">{item.label}</span>
                       {!item.implemented && <span className="nav-item-dot" title="Em desenvolvimento" />}
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
