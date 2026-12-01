@@ -1,0 +1,14 @@
+# As imagens copiam arquivos específicos; isto só reduz o contexto de build.
+.git
+.github
+.idea
+.claude
+docs
+qr_codes
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/dist
+**/coverage
+python/tests
+sipro-app

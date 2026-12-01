@@ -1,0 +1,41 @@
+# Sobe o SIPRO completo: frontend (3000), API de questões (5001) e API de
+# correção automática (5000).
+#
+#   Construir a partir do código:   docker compose up --build
+#   Usar as imagens publicadas:     docker compose pull && docker compose up -d
+#   Versão específica:              SIPRO_TAG=2.0.0 docker compose up -d
+#
+# O frontend chama as APIs em 127.0.0.1:5000 e 127.0.0.1:5001, por isso as
+# portas são publicadas com os mesmos números no host.
+
+services:
+  questoes:
+    image: ghcr.io/vinisoarescastro/sipro-questoes:${SIPRO_TAG:-latest}
+    build:
+      context: .
+      dockerfile: python/Dockerfile
+      target: questoes
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+  correcao:
+    image: ghcr.io/vinisoarescastro/sipro-correcao:${SIPRO_TAG:-latest}
+    build:
+      context: .
+      dockerfile: python/Dockerfile
+      target: correcao
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/vinisoarescastro/sipro-frontend:${SIPRO_TAG:-latest}
+    build:
+      context: sipro-app
+    ports:
+      - "3000:8080"
+    depends_on:
+      - questoes
+      - correcao
+    restart: unless-stopped
