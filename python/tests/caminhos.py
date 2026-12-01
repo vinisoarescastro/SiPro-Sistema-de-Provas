@@ -8,7 +8,6 @@ GOLDEN_DIR = os.path.join(TESTS_DIR, "golden")
 
 QUESTOES_APP = os.path.join(PYTHON_DIR, "questoes", "app.py")
 CORRECAO_APP = os.path.join(PYTHON_DIR, "mainWebcan-web.py")
-GERAR_PROVAS_APP = os.path.join(PYTHON_DIR, "gerarProvas", "app.py")
 
 FRONT_SRC = os.path.join(REPO_ROOT, "sipro-app", "src")
 TYPES_TS = os.path.join(FRONT_SRC, "types", "index.ts")
