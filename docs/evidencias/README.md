@@ -13,7 +13,7 @@ Os prints do GitHub e do SonarCloud foram capturados automaticamente das página
 | 5 | Refatorações em PRs identificando a técnica | ✅ | PRs #7, #8, #9, #10, #11 e #13 |
 | 6 | Pipeline executado a cada PR | ✅ | este arquivo |
 | 7 | Nova análise estática e comparação | ✅ | [etapa7-comparacao-analise-estatica.md](../etapa7-comparacao-analise-estatica.md) |
-| 8 | Tag 2.0.0 | ⏳ | — |
+| 8 | Tag 2.0.0 | ✅ | este arquivo |
 
 ---
 
@@ -118,4 +118,7 @@ Os 2 problemas restantes são avisos de CSRF (S4502), que não se aplicam a APIs
 
 ## 8. Tag 2.0.0
 
-Pendente. A tag `v2.0.0` também dispara o pipeline, que publica as imagens com a tag `2.0.0`.
+A tag anotada `v2.0.0` foi criada no commit `da5c6aa` (merge do PR #15) depois que o pipeline da `main` passou nesse commit. O envio da tag disparou o pipeline, que repetiu os testes e a subida e publicou as imagens `sipro-questoes`, `sipro-correcao` e `sipro-frontend` com as tags `2.0.0` e `2.0` no GitHub Container Registry.
+
+![Tags v1.0.0 e v2.0.0](etapa8/01-tags.png)
+![Pipeline disparado pela tag v2.0.0](etapa8/02-pipeline-da-tag-v2.png)
