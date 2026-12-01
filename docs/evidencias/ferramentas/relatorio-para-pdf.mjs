@@ -13,6 +13,7 @@ const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><bas
   h2 { font-size: 13.5pt; margin: 18pt 0 6pt; border-bottom: 1px solid #999; padding-bottom: 2pt; break-after: avoid; }
   p { text-align: justify; margin: 0 0 8pt; }
   img { max-width: 100%; max-height: 105mm; display: block; margin: 8pt auto; border: 1px solid #ccc; break-inside: avoid; }
+  img[src*="03-fluxo"] { max-height: 215mm; }
   table { border-collapse: collapse; width: 100%; margin: 8pt 0 10pt; font-size: 10pt; break-inside: avoid; }
   th, td { border: 1px solid #888; padding: 3pt 6pt; text-align: left; }
   th { background: #eee; }

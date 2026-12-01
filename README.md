@@ -9,6 +9,8 @@ Plataforma web para criação, aplicação e correção automatizada de provas e
 
 Versão atual: **2.0.0**
 
+**Relatório final do Projeto Final:** [PDF](docs/relatorio-final.pdf) ou [Markdown](docs/relatorio-final.md). **Imagens de evidência e gráficos:** [`docs/evidencias/`](docs/evidencias/README.md).
+
 ---
 
 ## Sumário
@@ -25,6 +27,7 @@ Versão atual: **2.0.0**
 * [Fluxo de uso](#fluxo-de-uso)
 * [Segurança](#segurança)
 * [Projeto Final de Implantação e Entrega de Software](#projeto-final-de-implantação-e-entrega-de-software)
+* [Relatório, gráficos e evidências](#relatório-gráficos-e-evidências)
 * [Melhorias futuras](#melhorias-futuras)
 * [Documentação](#documentação)
 * [Autores](#autores)
@@ -114,6 +117,7 @@ SiPro-Sistema-de-Provas/
 ├── qr_codes/                     Gerador de QR Codes para identificação de alunos
 ├── img/                          Logos e imagens da interface
 ├── docs/                         Arquitetura, guias, documentos do Projeto Final e evidências
+│   └── diagramas/                Diagramas do sistema (PNG e SVG) e o script que os gera
 └── start.bat                     Inicia o sistema no Windows sem Docker
 ```
 
@@ -121,28 +125,9 @@ SiPro-Sistema-de-Provas/
 
 ## Arquitetura
 
-O SIPRO adota a arquitetura em camadas:
+O SIPRO adota a arquitetura em camadas: um frontend que conversa por HTTP com duas APIs independentes, cada uma com a sua responsabilidade.
 
-```
-┌──────────────────────────────────────────┐
-│          Camada de apresentação          │
-│        React 18 + TypeScript (SPA)       │
-│          http://localhost:3000           │
-└─────────────────┬────────────────────────┘
-                  │ HTTP/REST (JSON)
-       ┌──────────┴──────────┐
-       ▼                     ▼
-┌─────────────┐       ┌─────────────┐
-│ API Questões│       │ API Correção│
-│ Flask 5001  │       │ Flask 5000  │
-└──────┬──────┘       └──────┬──────┘
-       │ FPDF / JSON          │ OpenCV
-       ▼                     ▼
-┌─────────────┐       ┌─────────────┐
-│ questoes    │       │ Leitura do  │
-│ .json       │       │ cartão      │
-└─────────────┘       └─────────────┘
-```
+![Arquitetura do SIPRO](docs/diagramas/01-arquitetura.png)
 
 Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md) e [`docs/c4-documentacao.md`](docs/c4-documentacao.md).
 
@@ -216,6 +201,8 @@ O pipeline ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) é executado
 2. **Subida da aplicação**: os três serviços são iniciados com Docker Compose e um teste de fumaça verifica que respondem.
 3. **Publicação**: em commits na branch principal e em tags de versão, as imagens são publicadas no GitHub Container Registry (`ghcr.io/vinisoarescastro/sipro-questoes`, `sipro-correcao` e `sipro-frontend`).
 
+![Pipeline de CI/CD](docs/diagramas/04-pipeline.png)
+
 O método adotado é a Entrega Contínua: toda mudança aprovada gera uma versão pronta para produção, e a atualização do servidor é feita por decisão humana. Justificativa em [`docs/etapa4-pipeline-cicd.md`](docs/etapa4-pipeline-cicd.md).
 
 ---
@@ -283,11 +270,17 @@ Resposta:
 3. Em **Avaliações > Criar Avaliação**, preencha título, data, turno e questões.
 4. Clique em **Gerar Prova em PDF** e imprima o arquivo baixado.
 
+![Fluxo de cadastro de questão e geração da prova](docs/diagramas/02-fluxo-prova.png)
+
 ### Corrigir um cartão-resposta
 
 1. Em **Correções > Correção Automática**, permita o acesso à câmera.
 2. Posicione o cartão-resposta preenchido inteiro na imagem.
 3. Clique em **Processar Gabarito** para ver acertos, erros e pontuação.
+
+Por dentro, a API de correção localiza o cartão na foto, mede o preenchimento de cada bolha e compara questão a questão com o gabarito:
+
+![Fluxo da correção automática](docs/diagramas/03-fluxo-correcao.png)
 
 ---
 
@@ -334,10 +327,65 @@ Principais resultados da versão 1.0.0 para a 2.0.0:
 | Testes automatizados | 0 | 249 |
 | Correção automática pela interface web | não funcionava | funcionando |
 
-Documentos da entrega:
+O relatório, os gráficos e as imagens de evidência de cada passo estão descritos na próxima seção.
 
-* Relatório final: [`docs/relatorio-final.md`](docs/relatorio-final.md) ([PDF](docs/relatorio-final.pdf))
-* Evidências de cada passo (prints, tabelas e gráficos): [`docs/evidencias/`](docs/evidencias/README.md)
+---
+
+## Relatório, gráficos e evidências
+
+### Relatório final
+
+O relatório que resume os oito passos do Projeto Final está em dois formatos:
+
+* [`docs/relatorio-final.pdf`](docs/relatorio-final.pdf), versão para entrega
+* [`docs/relatorio-final.md`](docs/relatorio-final.md), mesma versão em Markdown, exibida pelo GitHub com as imagens
+
+### Gráficos
+
+Gerados a partir dos dados reais do SonarCloud e do pipeline. Os arquivos estão em [`docs/evidencias/etapa7/`](docs/evidencias/etapa7/), em PNG e em SVG.
+
+| Gráfico | Arquivo |
+|---|---|
+| Problemas em aberto no SonarCloud após cada merge (16 para 2) | [`grafico-problemas-sonar.png`](docs/evidencias/etapa7/grafico-problemas-sonar.png) |
+| Testes do backend e defeitos conhecidos após cada merge (43 para 26 defeitos) | [`grafico-testes.png`](docs/evidencias/etapa7/grafico-testes.png) |
+
+![Problemas em aberto no SonarCloud após cada merge](docs/evidencias/etapa7/grafico-problemas-sonar.png)
+
+![Testes do backend após cada merge](docs/evidencias/etapa7/grafico-testes.png)
+
+### Diagramas
+
+Os quatro diagramas que explicam o sistema estão em [`docs/diagramas/`](docs/diagramas/), em PNG e em SVG, e aparecem nas seções de arquitetura, fluxo de uso e pipeline deste README. O script [`gerar-diagramas.py`](docs/diagramas/gerar-diagramas.py) gera os SVG.
+
+| Diagrama | Arquivo |
+|---|---|
+| Arquitetura do sistema | [`01-arquitetura.png`](docs/diagramas/01-arquitetura.png) |
+| Fluxo de cadastro de questão e geração da prova | [`02-fluxo-prova.png`](docs/diagramas/02-fluxo-prova.png) |
+| Fluxo da correção automática | [`03-fluxo-correcao.png`](docs/diagramas/03-fluxo-correcao.png) |
+| Pipeline de CI/CD | [`04-pipeline.png`](docs/diagramas/04-pipeline.png) |
+
+### Imagens de evidência
+
+As 35 imagens (33 prints e 2 gráficos) estão em [`docs/evidencias/`](docs/evidencias/README.md), em uma pasta para cada passo do enunciado. O índice [`docs/evidencias/README.md`](docs/evidencias/README.md) exibe todas elas, com uma explicação de cada passo.
+
+| Pasta | Passo | Conteúdo | Imagens |
+|---|---|---|---:|
+| [`etapa1/`](docs/evidencias/etapa1/) | 1. Projeto no GitHub e tag 1.0.0 | Repositório público e página de tags | 2 |
+| [`etapa2/`](docs/evidencias/etapa2/) | 2. Leitura de código | Documento da leitura de código e o PR correspondente | 2 |
+| [`etapa3/`](docs/evidencias/etapa3/) | 3. Análise estática inicial | SonarCloud na versão 1.0.0, em 24/11/2026 | 2 |
+| [`etapa4/`](docs/evidencias/etapa4/) | 4. Pipeline de CI/CD | Pipeline completo, primeira publicação das imagens, PR e workflow | 4 |
+| [`etapa5/`](docs/evidencias/etapa5/) | 5. Refatorações | Lista de PRs e a descrição de cada refatoração | 7 |
+| [`etapa6/`](docs/evidencias/etapa6/) | 6. Pipeline a cada PR | Execuções do pipeline em cada PR, inclusive as que falharam e foram corrigidas | 11 |
+| [`etapa7/`](docs/evidencias/etapa7/) | 7. Comparação da análise estática | SonarCloud depois das alterações e os dois gráficos | 3 prints e 2 gráficos |
+| [`etapa8/`](docs/evidencias/etapa8/) | 8. Tag 2.0.0 | Tags do repositório e pipeline disparado pela tag | 2 |
+
+Documentos de cada passo:
+
+* Leitura de código: [`docs/etapa2-leitura-de-codigo.md`](docs/etapa2-leitura-de-codigo.md)
+* Pipeline de CI/CD: [`docs/etapa4-pipeline-cicd.md`](docs/etapa4-pipeline-cicd.md)
+* Comparação da análise estática: [`docs/etapa7-comparacao-analise-estatica.md`](docs/etapa7-comparacao-analise-estatica.md)
+
+As ferramentas usadas para capturar as imagens e gerar os gráficos estão em [`docs/evidencias/ferramentas/`](docs/evidencias/ferramentas/README.md).
 
 ---
 
