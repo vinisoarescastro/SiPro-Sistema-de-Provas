@@ -1,0 +1,15 @@
+[run]
+source = .
+branch = True
+omit =
+    tests/*
+    # Scripts com laço infinito de câmera (cv2.VideoCapture/imshow): não são testáveis em CI
+    mainWebcan.py
+    mainWebcan-stop.py
+
+[report]
+fail_under = 80
+show_missing = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

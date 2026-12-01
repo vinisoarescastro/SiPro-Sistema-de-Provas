@@ -12,3 +12,14 @@ __pycache__/
 
 .env
 .env.*
+
+# testes e cobertura
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+sipro-app/coverage/
+sipro-app/playwright-report/
+sipro-app/test-results/

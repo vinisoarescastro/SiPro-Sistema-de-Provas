@@ -1,0 +1,208 @@
+[
+  {
+    "id": "perfeito",
+    "arquivo": "perfeito.png",
+    "descricao": "todas corretas",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 5,
+      "erros": 0,
+      "pontuacao": 30
+    }
+  },
+  {
+    "id": "tres_acertos",
+    "arquivo": "tres_acertos.png",
+    "descricao": "3 de 5 corretas",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 3,
+      "erros": 2,
+      "pontuacao": 18
+    }
+  },
+  {
+    "id": "todos_errados",
+    "arquivo": "todos_errados.png",
+    "descricao": "nenhuma correta",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 0,
+      "erros": 5,
+      "pontuacao": 0
+    }
+  },
+  {
+    "id": "sem_marcas",
+    "arquivo": "sem_marcas.png",
+    "descricao": "folha sem nenhuma marcação",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 0,
+      "erros": 5,
+      "pontuacao": 0
+    }
+  },
+  {
+    "id": "margem_pequena",
+    "arquivo": "margem_pequena.png",
+    "descricao": "folha rente à borda da imagem",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 5,
+      "erros": 0,
+      "pontuacao": 30
+    }
+  },
+  {
+    "id": "margem_grande",
+    "arquivo": "margem_grande.png",
+    "descricao": "folha deslocada na imagem",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 5,
+      "erros": 0,
+      "pontuacao": 30
+    }
+  },
+  {
+    "id": "ruido_leve",
+    "arquivo": "ruido_leve.png",
+    "descricao": "ruído gaussiano leve",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 5,
+      "erros": 0,
+      "pontuacao": 30
+    }
+  },
+  {
+    "id": "fundo_cinza",
+    "arquivo": "fundo_cinza.png",
+    "descricao": "papel levemente acinzentado",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 5,
+      "erros": 0,
+      "pontuacao": 30
+    }
+  },
+  {
+    "id": "preenchimento_fraco",
+    "arquivo": "preenchimento_fraco.png",
+    "descricao": "marcas com 30% da bolha",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 5,
+      "erros": 0,
+      "pontuacao": 30
+    }
+  },
+  {
+    "id": "questao_em_branco",
+    "arquivo": "questao_em_branco.png",
+    "descricao": "Q2 em branco: as demais corretas não podem ser deslocadas",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 4,
+      "erros": 1,
+      "pontuacao": 24
+    },
+    "xfail": "BUG: respostas lidas são comparadas por posição (zip), então uma questão em branco desloca todas as seguintes"
+  },
+  {
+    "id": "dupla_marcacao",
+    "arquivo": "dupla_marcacao.png",
+    "descricao": "Q1 com duas marcas: Q1 anulada e Q2 a Q5 corretas",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 4,
+      "erros": 1,
+      "pontuacao": 24
+    },
+    "xfail": "BUG: marca dupla gera uma resposta a mais e desloca as seguintes"
+  },
+  {
+    "id": "real_recorte",
+    "arquivo": "real_recorte.jpg",
+    "descricao": "foto real do gabarito (marcas A, C, B, A, D) contra o gabarito oficial",
+    "respostas_corretas": [
+      "1-C",
+      "2-B",
+      "3-D",
+      "4-A",
+      "5-C"
+    ],
+    "esperado": {
+      "acertos": 1,
+      "erros": 4,
+      "pontuacao": 6
+    }
+  }
+]
