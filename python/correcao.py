@@ -4,6 +4,8 @@ Algoritmo único usado pela API (mainWebcan-web.py) e pelos scripts de webcam
 (mainWebcan.py e mainWebcan-stop.py), que antes tinham cada um a sua cópia.
 """
 
+from collections import defaultdict
+
 import cv2
 
 import extrairGabarito as exG
@@ -37,10 +39,24 @@ def indices_marcados(binaria, campos):
     ]
 
 
+def questao_do_rotulo(rotulo):
+    """Número da questão de um rótulo de bolha: "2-B" -> "2"."""
+    return rotulo.split("-", 1)[0]
+
+
 def pontuar(respostas_lidas, respostas_corretas):
-    """Devolve (acertos, erros, pontuacao) comparando as respostas lidas com o gabarito."""
-    acertos = sum(1 for lida, correta in zip(respostas_lidas, respostas_corretas)
-                  if lida == correta)
+    """Devolve (acertos, erros, pontuacao) comparando questão a questão.
+
+    Uma questão só é acerto quando a única bolha marcada nela é a correta.
+    Questão em branco ou com mais de uma marcação conta como erro, sem
+    afetar a correção das outras questões.
+    """
+    marcadas_por_questao = defaultdict(list)
+    for rotulo in respostas_lidas:
+        marcadas_por_questao[questao_do_rotulo(rotulo)].append(rotulo)
+
+    acertos = sum(1 for correta in respostas_corretas
+                  if marcadas_por_questao[questao_do_rotulo(correta)] == [correta])
     erros = len(respostas_corretas) - acertos
     return acertos, erros, acertos * PONTOS_POR_ACERTO
 

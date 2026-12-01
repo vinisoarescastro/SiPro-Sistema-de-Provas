@@ -79,12 +79,9 @@ CENARIOS = {
     "preenchimento_fraco": (["1-C", "2-B", "3-D", "4-A", "5-C"],
                             {"preenchimento": 0.3}, "marcas com 30% da bolha", None),
     "questao_em_branco": (["1-C", "3-D", "4-A", "5-C"], {},
-                          "Q2 em branco: as demais corretas não podem ser deslocadas",
-                          "BUG: respostas lidas são comparadas por posição (zip), então uma "
-                          "questão em branco desloca todas as seguintes"),
+                          "Q2 em branco: as demais corretas não podem ser deslocadas", None),
     "dupla_marcacao": (["1-C", "1-D", "2-B", "3-D", "4-A", "5-C"], {},
-                       "Q1 com duas marcas: Q1 anulada e Q2 a Q5 corretas",
-                       "BUG: marca dupla gera uma resposta a mais e desloca as seguintes"),
+                       "Q1 com duas marcas: Q1 anulada e Q2 a Q5 corretas", None),
 }
 
 
