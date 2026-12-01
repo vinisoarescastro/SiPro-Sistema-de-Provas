@@ -39,6 +39,19 @@ O script abre as duas APIs Python em janelas minimizadas e inicia o frontend no 
 
 ---
 
+## Iniciar com Docker
+
+Requer apenas o Docker. Sobe os três serviços nas mesmas portas do `start.bat`:
+
+```bash
+docker compose up --build        # constrói a partir do código
+docker compose pull && docker compose up -d   # ou usa as imagens publicadas pelo pipeline
+```
+
+Detalhes em [etapa4-pipeline-cicd.md](etapa4-pipeline-cicd.md).
+
+---
+
 ## Iniciar manualmente (alternativa)
 
 Caso prefira controle individual, abra três terminais separados:
@@ -146,8 +159,10 @@ cd sipro-app && npm run lint && npm run typecheck
 
 ### Integração contínua
 
-`.github/workflows/ci.yml` roda a cada pull request: lint, testes com cobertura e build
-(backend em Python 3.10 e 3.12, frontend em Node 20) e os testes E2E.
+`.github/workflows/ci.yml` roda a cada pull request e a cada push: lint, testes com cobertura e build
+(backend em Python 3.10 e 3.12, frontend em Node 20), os testes E2E, a subida da aplicação com
+Docker Compose e um teste de fumaça. Em push na `main` e em tags `v*`, publica as imagens no
+GitHub Container Registry. Ver [etapa4-pipeline-cicd.md](etapa4-pipeline-cicd.md).
 
 ### Bugs conhecidos documentados nos testes
 

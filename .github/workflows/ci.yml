@@ -1,13 +1,19 @@
-name: CI
+name: CI/CD
 
+# Integração contínua em todo PR e todo push; entrega contínua (publicação
+# das imagens) em push na main e em tags de versão. Justificativa da
+# sequência em docs/etapa4-pipeline-cicd.md.
 on:
   pull_request:
   push:
     branches: [main, master]
+    tags: ["v*"]
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Em PR, um commit novo cancela a execução antiga; na main, nunca se
+  # interrompe uma publicação pela metade.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -105,3 +111,74 @@ jobs:
           name: playwright-report
           path: sipro-app/playwright-report/
           if-no-files-found: ignore
+
+  subida:
+    name: Subida da aplicação (Docker Compose)
+    needs: [backend, frontend, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir as imagens e subir os três serviços
+        run: docker compose up --build --detach
+      - name: Teste de fumaça
+        run: bash scripts/smoke-test.sh
+      - name: Logs dos serviços
+        if: failure()
+        run: docker compose logs
+      - name: Derrubar os serviços
+        if: always()
+        run: docker compose down
+
+  publicar:
+    name: Publicar imagem ${{ matrix.servico }} (GHCR)
+    needs: subida
+    # Só publica o que entrou na main ou recebeu uma tag de versão.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - servico: questoes
+            contexto: .
+            dockerfile: python/Dockerfile
+            alvo: questoes
+          - servico: correcao
+            contexto: .
+            dockerfile: python/Dockerfile
+            alvo: correcao
+          - servico: frontend
+            contexto: sipro-app
+            dockerfile: sipro-app/Dockerfile
+            alvo: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Entrar no GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Definir as tags da imagem
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sipro-${{ matrix.servico }}
+          # main -> latest e sha-<commit>; tag v2.0.0 -> 2.0.0 e 2.0
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - name: Construir e publicar
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ${{ matrix.contexto }}
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.alvo }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
