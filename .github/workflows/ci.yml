@@ -33,7 +33,7 @@ jobs:
       - name: Instalar dependências
         # Só wheels prontas: nenhum setup.py roda na instalação. A exceção é o
         # fpdf, publicado apenas como código-fonte (sdist).
-        run: pip install --only-binary :all: --no-binary fpdf -r requirements-dev.txt
+        run: "pip install --only-binary :all: --no-binary fpdf -r requirements-dev.txt"
       - name: Lint (ruff)
         run: ruff check .
       - name: Tipos (mypy, informativo)
