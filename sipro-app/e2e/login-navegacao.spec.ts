@@ -19,7 +19,7 @@ test.describe('Login, navegação e redirecionamento', () => {
     await page.locator('.nav-item', { hasText: 'Criar Avaliação' }).click();
     await expect(page.locator('.header-page-title')).toHaveText('Criar Avaliação');
     await page.locator('.nav-item', { hasText: 'Correção Manual' }).click();
-    await expect(page.getByText('Em Desenvolvimento')).toBeVisible();
+    await expect(page.getByText('Em Desenvolvimento', { exact: true })).toBeVisible();
   });
 
   test('sair devolve ao login e o conteúdo restrito some', async ({ page, api }) => {

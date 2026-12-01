@@ -1,15 +1,46 @@
+# Versões fixadas (inclusive as dependências indiretas) para o CI instalar
+# sempre o mesmo conjunto. Onde o Python 3.10 não suporta a versão mais nova,
+# um marcador escolhe a versão certa para cada interpretador.
+
 # Dependências da aplicação usadas pelos testes
-flask
-flask-cors
-fpdf
-opencv-python-headless
-numpy
-pillow
+flask==3.1.3
+flask-cors==6.0.5
+fpdf==1.7.2
+opencv-python-headless==5.1.0.95
+numpy==2.2.6 ; python_version < "3.11"
+numpy==2.5.5 ; python_version >= "3.11"
+pillow==12.3.0 ; python_version < "3.11"
+pillow==13.0.0 ; python_version >= "3.11"
 
 # Ferramentas de teste e qualidade
-pytest
-pytest-cov
-pypdf
-jsonschema
-ruff
-mypy
+pytest==9.2.0
+pytest-cov==7.1.0
+pypdf==7.2.0
+jsonschema==4.26.0
+ruff==0.17.6
+mypy==2.4.1
+
+# Dependências indiretas
+ast_serialize==0.13.1
+attrs==26.1.0
+blinker==1.9.0
+click==8.5.1
+colorama==0.4.6
+coverage==7.16.2 ; python_version < "3.11"
+coverage==7.18.0 ; python_version >= "3.11"
+iniconfig==2.3.1
+itsdangerous==2.2.0
+jinja2==3.1.6
+jsonschema-specifications==2025.9.1
+librt==0.17.0
+markupsafe==3.0.4
+mypy_extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+pygments==2.21.0
+referencing==0.37.0
+rpds-py==0.30.0 ; python_version < "3.11"
+rpds-py==2026.9.1 ; python_version >= "3.11"
+typing_extensions==4.16.0
+werkzeug==3.1.9

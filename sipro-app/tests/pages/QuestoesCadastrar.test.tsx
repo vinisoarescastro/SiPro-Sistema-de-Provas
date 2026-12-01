@@ -80,10 +80,10 @@ describe('QuestoesCadastrar: banco de questões', () => {
 
     expect(await screen.findByText('Quanto é 2 + 2?')).toBeInTheDocument();
     expect(screen.getByText('A Terra é redonda.')).toBeInTheDocument();
-    expect(screen.getByText('Múltipla Escolha')).toBeInTheDocument();
-    expect(screen.getByText('V/F')).toBeInTheDocument();
-    expect(screen.getByText('Fácil')).toBeInTheDocument();
-    expect(screen.getByText('Difícil')).toBeInTheDocument();
+    expect(screen.getByText('Múltipla Escolha', { ignore: 'option' })).toBeInTheDocument();
+    expect(screen.getByText('V/F', { ignore: 'option' })).toBeInTheDocument();
+    expect(screen.getByText('Fácil', { ignore: 'option' })).toBeInTheDocument();
+    expect(screen.getByText('Difícil', { ignore: 'option' })).toBeInTheDocument();
   });
 
   it('se a API estiver fora do ar, mostra o estado vazio sem quebrar a tela', async () => {

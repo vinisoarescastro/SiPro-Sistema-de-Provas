@@ -31,7 +31,9 @@ jobs:
           cache: pip
           cache-dependency-path: python/requirements-dev.txt
       - name: Instalar dependências
-        run: pip install -r requirements-dev.txt
+        # Só wheels prontas: nenhum setup.py roda na instalação. A exceção é o
+        # fpdf, publicado apenas como código-fonte (sdist).
+        run: pip install --only-binary :all: --no-binary fpdf -r requirements-dev.txt
       - name: Lint (ruff)
         run: ruff check .
       - name: Tipos (mypy, informativo)
@@ -59,7 +61,8 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: sipro-app/package-lock.json
-      - run: npm ci
+      # --ignore-scripts: pacotes não executam scripts de instalação.
+      - run: npm ci --ignore-scripts
       - name: Lint (eslint)
         run: npm run lint
       - name: Tipos (inclui os testes)
@@ -87,9 +90,11 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: sipro-app/package-lock.json
-      - run: npm ci
+      # --ignore-scripts: pacotes não executam scripts de instalação.
+      - run: npm ci --ignore-scripts
       - name: Instalar o Chromium
-        run: npx playwright install --with-deps chromium
+        # Usa o Playwright já fixado no package-lock, sem o npx baixar nada.
+        run: npm run e2e:install
       - name: Rodar os testes E2E
         run: npm run e2e
       - name: Guardar relatório do Playwright
